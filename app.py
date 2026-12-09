@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import streamlit as st
 
-from config import CSS
+from config import gerar_css
 from etl import processar_dados
 from filters import _opcoes_colunas, filtrar_blocos
 from metrics import calcular_metricas, calcular_saude_negocio, _fmt_moeda
@@ -26,27 +26,6 @@ st.set_page_config(
 )
 
 
-def aplicar_tema():
-    """Detecta o tema atual e aplica a classe CSS correspondente ao body."""
-    if "tema" not in st.session_state:
-        tema_base = st.get_option("theme.base")
-        st.session_state.tema = "escuro" if tema_base == "dark" else "claro"
-
-    tema = st.session_state.tema
-    classe = "tema-escuro" if tema == "escuro" else "tema-claro"
-
-    st.markdown(
-        f"""
-        <script>
-            document.body.classList.remove('tema-claro', 'tema-escuro');
-            document.body.classList.add('{classe}');
-            document.documentElement.setAttribute('data-theme', '{tema}');
-        </script>
-        """,
-        unsafe_allow_html=True,
-    )
-
-
 def alternar_tema():
     """Alterna entre claro e escuro."""
     st.session_state.tema = "escuro" if st.session_state.tema == "claro" else "claro"
@@ -62,8 +41,10 @@ def card(fig, info=None):
 
 
 def main():
-    st.markdown(CSS, unsafe_allow_html=True)
-    aplicar_tema()
+    if "tema" not in st.session_state:
+        st.session_state.tema = "claro"
+
+    st.markdown(gerar_css(st.session_state.tema), unsafe_allow_html=True)
 
     st.title("🍽️ Painel de Insights — Relatório iFood")
     st.caption(
