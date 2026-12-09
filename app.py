@@ -19,6 +19,38 @@ from charts import (
 )
 from insights import gerar_insights
 
+st.set_page_config(
+    page_title="Painel iFood Insights — Dashboard de Vendas",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+
+def aplicar_tema():
+    """Detecta o tema atual e aplica a classe CSS correspondente ao body."""
+    if "tema" not in st.session_state:
+        tema_base = st.get_option("theme.base")
+        st.session_state.tema = "escuro" if tema_base == "dark" else "claro"
+
+    tema = st.session_state.tema
+    classe = "tema-escuro" if tema == "escuro" else "tema-claro"
+
+    st.markdown(
+        f"""
+        <script>
+            document.body.classList.remove('tema-claro', 'tema-escuro');
+            document.body.classList.add('{classe}');
+            document.documentElement.setAttribute('data-theme', '{tema}');
+        </script>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def alternar_tema():
+    """Alterna entre claro e escuro."""
+    st.session_state.tema = "escuro" if st.session_state.tema == "claro" else "claro"
+
 
 def card(fig, info=None):
     st.markdown('<div class="chart-card">', unsafe_allow_html=True)
@@ -31,6 +63,7 @@ def card(fig, info=None):
 
 def main():
     st.markdown(CSS, unsafe_allow_html=True)
+    aplicar_tema()
 
     st.title("🍽️ Painel de Insights — Relatório iFood")
     st.caption(
@@ -65,6 +98,13 @@ def main():
             df_b = blocos.get(nome)
             if df_b is not None and not df_b.empty:
                 st.write(f"• **{nome}**: {len(df_b)} linha(s)")
+        st.divider()
+        st.subheader("Tema")
+        icone = "🌙" if st.session_state.tema == "claro" else "☀️"
+        label = "Modo escuro" if st.session_state.tema == "claro" else "Modo claro"
+        if st.button(f"{icone} {label}", key="btn_tema", use_container_width=True):
+            alternar_tema()
+            st.rerun()
         st.divider()
         mostrar_tabela = st.checkbox("Mostrar tabela detalhada de dados", value=False)
         st.subheader("Filtros de dados")

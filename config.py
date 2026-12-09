@@ -163,31 +163,96 @@ def _fmt_percentual(valor: float) -> str:
 CSS = """
 <style>
     :root {
-        --cor-primaria: #0f62fe;
-        --cor-sucesso: #12b81a;
-        --cor-alerta: #ff922b;
+        --cor-primaria: #2563eb;
+        --cor-primaria-escuro: #1d4ed8;
+        --cor-sucesso: #16a34a;
+        --cor-alerta: #ea580c;
         --cor-perigo: #dc2626;
-        --fundo: #fafafa;
+        --fundo: #f8fafc;
+        --fundo-secundario: #f1f5f9;
         --card: #ffffff;
-        --texto: #111827;
-        --texto-suave: #6b7280;
-        --borda: #e5e7eb;
-        --sombra: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+        --texto: #0f172a;
+        --texto-suave: #64748b;
+        --borda: #e2e8f0;
+        --sombra: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    }
+
+    /* Tema escuro */
+    body.tema-escuro, .stApp.tema-escuro {
+        --cor-primaria: #3b82f6;
+        --cor-primaria-escuro: #60a5fa;
+        --cor-sucesso: #4ade80;
+        --cor-alerta: #fb923c;
+        --cor-perigo: #f87171;
+        --fundo: #0f172a;
+        --fundo-secundario: #1e293b;
+        --card: #1e293b;
+        --texto: #f8fafc;
+        --texto-suave: #94a3b8;
+        --borda: #334155;
+        --sombra: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
     }
 
     .stApp {
         background-color: var(--fundo);
+        transition: background-color 0.3s, color 0.3s;
     }
 
-    blockquote, .stMarkdown p {
+    h1, h2, h3 {
+        color: var(--texto);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    .header {
+        padding: 1.5rem 0 1rem 0;
+    }
+    .header h1 {
+        font-size: 1.75rem;
+        margin: 0 0 0.25rem 0;
+    }
+    .header p {
+        color: var(--texto-suave);
+        margin: 0;
         font-size: 0.95rem;
     }
 
+    .kpi-card {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 1.25rem 1rem;
+        box-shadow: var(--sombra);
+        border: 1px solid var(--borda);
+        transition: transform 0.15s, box-shadow 0.15s;
+        height: 100%;
+    }
+    .kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    .kpi-label {
+        font-size: 0.72rem;
+        color: var(--texto-suave);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 0.55rem;
+        font-weight: 700;
+    }
+    .kpi-valor {
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: var(--texto);
+        line-height: 1.15;
+    }
+    .kpi-delta-pos { color: var(--cor-sucesso); font-weight: 700; }
+    .kpi-delta-neg { color: var(--cor-perigo); font-weight: 700; }
+    .kpi-delta-neu { color: var(--texto-suave); font-weight: 600; }
+
     .secao-titulo {
-        font-size: 1.1rem;
+        font-size: 1.15rem;
         font-weight: 700;
         color: var(--texto);
-        margin: 1.5rem 0 0.75rem 0;
+        margin: 1.6rem 0 0.75rem 0;
         display: flex;
         align-items: center;
         gap: 0.5rem;
@@ -195,31 +260,20 @@ CSS = """
 
     .chart-card {
         background: var(--card);
-        border-radius: 10px;
-        padding: 1rem;
+        border-radius: 14px;
+        padding: 1rem 1rem 0.75rem 1rem;
         box-shadow: var(--sombra);
         border: 1px solid var(--borda);
         margin-bottom: 1rem;
-    }
-
-    .saude-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.45rem 1rem;
-        border-radius: 999px;
-        font-weight: 700;
-        font-size: 0.85rem;
-        color: #ffffff;
-        box-shadow: var(--sombra);
+        height: 100%;
     }
 
     .insight-card {
         background: var(--card);
         border-left: 4px solid var(--cor-primaria);
-        border-radius: 8px;
-        padding: 0.8rem 1rem;
-        margin-bottom: 0.6rem;
+        border-radius: 10px;
+        padding: 0.9rem 1.1rem;
+        margin-bottom: 0.75rem;
         box-shadow: var(--sombra);
     }
     .insight-card.gargalo { border-left-color: var(--cor-perigo); }
@@ -228,16 +282,16 @@ CSS = """
     .insight-titulo {
         font-weight: 700;
         color: var(--texto);
-        margin-bottom: 0.2rem;
-        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+        font-size: 0.95rem;
     }
     .insight-texto {
-        font-size: 0.85rem;
+        font-size: 0.9rem;
         color: var(--texto-suave);
-        margin-bottom: 0.3rem;
+        margin-bottom: 0.4rem;
     }
     .insight-acao {
-        font-size: 0.8rem;
+        font-size: 0.85rem;
         color: var(--texto-suave);
         font-style: italic;
     }
@@ -247,18 +301,116 @@ CSS = """
         color: var(--cor-primaria);
     }
 
+    .saude-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1.1rem;
+        border-radius: 30px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: #ffffff;
+        box-shadow: var(--sombra);
+    }
+
     .rodape {
         margin-top: 2.5rem;
-        padding-top: 1rem;
+        padding-top: 1.25rem;
         border-top: 1px solid var(--borda);
         color: var(--texto-suave);
-        font-size: 0.75rem;
+        font-size: 0.78rem;
         text-align: center;
     }
 
     [data-testid="stSidebar"] {
-        background-color: #ffffff;
+        background-color: var(--card);
         border-right: 1px solid var(--borda);
+    }
+    [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 {
+        color: var(--texto);
+    }
+    [data-testid="stSidebar"] .stSelectbox label,
+    [data-testid="stSidebar"] .stMultiSelect label,
+    [data-testid="stSidebar"] .stCheckbox label {
+        color: var(--texto);
+    }
+
+    .stMetric {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 12px;
+        padding: 1rem;
+        box-shadow: var(--sombra);
+    }
+    .stMetric > div {
+        color: var(--texto);
+    }
+    .stMetric label {
+        color: var(--texto-suave) !important;
+    }
+    .stMetric [data-testid="stMetricValue"] {
+        color: var(--texto) !important;
+        font-weight: 700;
+    }
+    .stMetric [data-testid="stMetricDelta"] {
+        color: var(--texto-suave) !important;
+    }
+
+    .stDataFrame {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        border-radius: 10px;
+    }
+
+    .stTabs [data-baseweb="tab-list"] {
+        background-color: var(--fundo-secundario);
+        border-radius: 10px;
+        padding: 0.25rem;
+        gap: 0.25rem;
+    }
+    .stTabs [data-baseweb="tab"] {
+        color: var(--texto-suave);
+        background: transparent;
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        font-weight: 600;
+    }
+    .stTabs [aria-selected="true"] {
+        background: var(--card);
+        color: var(--cor-primaria);
+        box-shadow: var(--sombra);
+    }
+
+    .stFileUploader > div {
+        border: 2px dashed var(--borda);
+        border-radius: 10px;
+        background: var(--fundo-secundario);
+        color: var(--texto);
+    }
+    .stFileUploader > div:hover {
+        border-color: var(--cor-primaria);
+    }
+
+    .stAlert {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        color: var(--texto);
+    }
+
+    /* Botão de tema customizado */
+    .btn-tema {
+        background: var(--card);
+        border: 1px solid var(--borda);
+        color: var(--texto);
+        border-radius: 8px;
+        padding: 0.4rem 0.8rem;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .btn-tema:hover {
+        border-color: var(--cor-primaria);
+        color: var(--cor-primaria);
     }
 </style>
 """
