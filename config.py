@@ -166,6 +166,11 @@ def gerar_css(tema: str = "claro") -> str:
     c = CORES_ESCURO if tema == "escuro" else CORES_CLARO
     return f"""
 <style>
+    /* Preload hints for fonts - improves text rendering performance */
+    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    
     :root {{
         --cor-primaria: {c['cor_primaria']};
         --cor-primaria-escuro: {c['cor_primaria_escuro']};
@@ -179,12 +184,23 @@ def gerar_css(tema: str = "claro") -> str:
         --texto-suave: {c['texto_suave']};
         --borda: {c['borda']};
         --sombra: {c['sombra']};
+        /* Font stack with system fonts as fallback for faster rendering */
+        --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     }}
 
     .stApp {{
         background-color: var(--fundo) !important;
         color: var(--texto) !important;
         transition: background-color 0.3s, color 0.3s;
+        font-family: var(--font-family);
+    }}
+
+    /* Ensure font-display: swap for all @font-face rules */
+    @font-face {{
+        font-family: 'Inter';
+        font-display: swap;
+        src: local('Inter'), url('https://fonts.gstatic.com/s/inter/v18/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZ9hiJ-Ek-_EeA.woff2') format('woff2');
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
     }}
 
     h1, h2, h3 {{

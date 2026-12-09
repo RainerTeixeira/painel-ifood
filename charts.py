@@ -3,9 +3,12 @@ from typing import Any, Dict, Optional
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+import streamlit as st
 from config import (COR_PRIMARIA, COR_SUCESSO, COR_ALERTA, COR_PERIGO, COR_TEXTO,
     ETAPAS_FUNIL, COLUNAS_FUNIL_ATRAS, _configurar_grafico, normalizar_classe)
 from metrics import _soma_col
+
+@st.cache_data(max_entries=20)
 def criar_grafico_fundo(df_f: Optional[pd.DataFrame]) -> Optional[go.Figure]:
     """
     Gráfico de funil comparando o período atual vs. o período anterior.
@@ -39,6 +42,7 @@ def criar_grafico_fundo(df_f: Optional[pd.DataFrame]) -> Optional[go.Figure]:
     return fig
 
 
+@st.cache_data(max_entries=20)
 def criar_grafico_faturamento_por_produto(df_i: Optional[pd.DataFrame]) -> Optional[go.Figure]:
     """
     Gráfico de barras horizontais com o Faturamento por Produto,
@@ -90,6 +94,7 @@ def criar_grafico_faturamento_por_produto(df_i: Optional[pd.DataFrame]) -> Optio
     return fig
 
 
+@st.cache_data(max_entries=20)
 def montar_ranking_complementos(df_c: Optional[pd.DataFrame]) -> Optional[pd.DataFrame]:
     """
     Monta o ranking dos complementos/adicionais mais pedidos,
@@ -124,6 +129,7 @@ def montar_ranking_complementos(df_c: Optional[pd.DataFrame]) -> Optional[pd.Dat
     return df_rank
 
 
+@st.cache_data(max_entries=20)
 def criar_grafico_complementos(df_rank: Optional[pd.DataFrame]) -> Optional[go.Figure]:
     """
     Gráfico de barras horizontais do ranking de complementos,
@@ -150,6 +156,7 @@ def criar_grafico_complementos(df_rank: Optional[pd.DataFrame]) -> Optional[go.F
     return fig
 
 
+@st.cache_data(max_entries=20)
 def criar_grafico_evolucao(df_f: Optional[pd.DataFrame], df_i: Optional[pd.DataFrame]) -> Optional[go.Figure]:
     """
     Gráfico de linha com a evolução do faturamento e pedidos por período,
@@ -191,6 +198,7 @@ def criar_grafico_evolucao(df_f: Optional[pd.DataFrame], df_i: Optional[pd.DataF
     return fig
 
 
+@st.cache_data(max_entries=20)
 def criar_grafico_conversao_produto(df_i: Optional[pd.DataFrame]) -> Optional[go.Figure]:
     if df_i is None or df_i.empty or "Nome do item" not in df_i.columns:
         return None
@@ -223,6 +231,7 @@ def criar_grafico_conversao_produto(df_i: Optional[pd.DataFrame]) -> Optional[go
     return fig
 
 
+@st.cache_data(max_entries=20)
 def criar_grafico_pedidos_produto(df_i: Optional[pd.DataFrame]) -> Optional[go.Figure]:
     if df_i is None or df_i.empty or "Nome do item" not in df_i.columns:
         return None
@@ -248,6 +257,7 @@ def criar_grafico_pedidos_produto(df_i: Optional[pd.DataFrame]) -> Optional[go.F
     return fig
 
 
+@st.cache_data(max_entries=20)
 def criar_grafico_complementos_por_classe(df_c: Optional[pd.DataFrame]) -> Optional[go.Figure]:
     if df_c is None or df_c.empty or "Classificação" not in df_c.columns:
         return None
@@ -269,6 +279,7 @@ def criar_grafico_complementos_por_classe(df_c: Optional[pd.DataFrame]) -> Optio
     return fig
 
 
+@st.cache_data(max_entries=20)
 def criar_grafico_valor_complemento(df_c: Optional[pd.DataFrame]) -> Optional[go.Figure]:
     if df_c is None or df_c.empty or "Nome do complemento" not in df_c.columns:
         return None
@@ -295,6 +306,7 @@ def criar_grafico_valor_complemento(df_c: Optional[pd.DataFrame]) -> Optional[go
     return fig
 
 
+@st.cache_data(max_entries=20)
 def criar_grafico_share_promocao(df_i: Optional[pd.DataFrame]) -> Optional[go.Figure]:
     if df_i is None or df_i.empty:
         return None

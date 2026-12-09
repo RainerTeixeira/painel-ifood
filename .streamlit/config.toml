@@ -11,3 +11,12 @@ primaryColor = "#0f62fe"
 backgroundColor = "#fafafa"
 secondaryBackgroundColor = "#ffffff"
 textColor = "#111827"
+
+[runner]
+# Allow background refresh to serve stale data while updating
+cacheBackgroundRefreshTTLMultiplier = 4.0
+
+[client]
+# Improve performance by reducing unnecessary updates
+showErrorDetails = "none"
+toolbarMode = "minimal"
