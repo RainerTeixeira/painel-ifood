@@ -3,9 +3,12 @@ import html
 import logging
 from typing import Any, Dict
 import pandas as pd
+import streamlit as st
 from config import (COLUNAS_BLOCO, MAPEAMENTO_COLUNAS, normalizar_col, normalizar_classe,
     _e_cabecalho, _mapear_colunas)
 logger = logging.getLogger(__name__)
+
+@st.cache_data(max_entries=10, show_spinner="Lendo arquivo...")
 def ler_fonte(fonte: Any) -> Any:
     """
     Lê o arquivo de origem (caminho ou objeto de arquivo) e retorna:
@@ -41,6 +44,7 @@ def _tipar_colunas(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+@st.cache_data(max_entries=10, show_spinner="Extraindo blocos...")
 def extrair_blocos(df: pd.DataFrame) -> Dict[str, pd.DataFrame]:
     """
     Detecta, na base bruta (sem header), onde começa cada bloco e extrai cada
@@ -104,6 +108,7 @@ def extrair_blocos(df: pd.DataFrame) -> Dict[str, pd.DataFrame]:
     return blocos
 
 
+@st.cache_data(max_entries=10, show_spinner="Processando dados...")
 def processar_dados(fonte) -> Dict[str, pd.DataFrame]:
     """
     Processa o arquivo (CSV ou Excel) e retorna um dict

@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
 from typing import Any, Dict, Optional, Tuple
 import pandas as pd
+import streamlit as st
 from config import (COLUNAS_BLOCO, COR_SUCESSO, COR_ALERTA, COR_PERIGO)
+
+@st.cache_data(max_entries=50)
 def _soma_col(df: Optional[pd.DataFrame], col: str) -> float:
     """Soma uma coluna numérica (tratando ausência/NaN como zero)."""
     if df is None or df.empty or col not in df.columns:
@@ -20,6 +23,7 @@ def _variacao(valor_atual: float, valor_anterior: float) -> Optional[float]:
     return ((valor_atual - valor_anterior) / valor_anterior) * 100.0
 
 
+@st.cache_data(max_entries=50)
 def calcular_metricas(blocos: Dict[str, pd.DataFrame]) -> Dict[str, Any]:
     """
     Calcula os KPIs executivos:
@@ -58,6 +62,7 @@ def calcular_metricas(blocos: Dict[str, pd.DataFrame]) -> Dict[str, Any]:
     }
 
 
+@st.cache_data(max_entries=50)
 def calcular_saude_negocio(metricas: Dict[str, Any], blocos: Dict[str, pd.DataFrame]) -> Tuple[float, str, str]:
     """
     Calcula um 'score de saúde do negócio' (0 a 100) com base nos KPIs e retorna
