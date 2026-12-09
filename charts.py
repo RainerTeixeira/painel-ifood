@@ -234,6 +234,7 @@ def criar_grafico_pedidos_produto(df_i: Optional[pd.DataFrame]) -> Optional[go.F
     fig = px.bar(
         df_plot, x="Pedidos", y="Produto", orientation="h",
         color="Valor", color_continuous_scale=[[0, "#e2e8f0"], [1, COR_PRIMARIA]],
+        range_color=[df_plot["Valor"].min(), df_plot["Valor"].max()],
         labels={"Pedidos": "Pedidos", "Produto": "Produto", "Valor": "Faturamento (R$)"},
     )
     fig.update_traces(
@@ -279,6 +280,7 @@ def criar_grafico_valor_complemento(df_c: Optional[pd.DataFrame]) -> Optional[go
     fig = px.bar(
         df_plot, x="Valor", y="Complemento", orientation="h",
         color="Pedidos", color_continuous_scale=[[0, "#e2e8f0"], [1, COR_ALERTA]],
+        range_color=[df_plot["Pedidos"].min(), df_plot["Pedidos"].max()],
         labels={"Valor": "Valor total (R$)", "Complemento": "Complemento", "Pedidos": "Pedidos"},
     )
     fig.update_traces(
