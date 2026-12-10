@@ -49,6 +49,20 @@ from charts import (
     criar_grafico_logistica,
 )
 
+# Fase 1 - Novos módulos
+from explanations import (
+    render_glossario_contexto, render_modo_simples_toggle, modo_explicacao_simples,
+    reescrever_em_simples, obter_tooltip_kpi, obter_tooltip_grafico,
+)
+from prioritizer import render_acao_da_semana, render_seletor_acao_manual
+from onboarding import render_onboarding, resetar_onboarding
+from exporter import render_botao_exportar, render_modal_exportar
+
+# Fase 2 - Novos módulos
+from growth_playbooks import obter_playbook_ativo, render_playbook_card, render_seletor_playbook
+from menu_doctor import render_menu_doctor
+from alerts import render_alerta_enriquecido
+
 st.set_page_config(
     page_title="iFood Intelligence Pro — Gestão Comercial",
     layout="wide",
@@ -285,6 +299,15 @@ def sidebar_navegacao():
     st.sidebar.text_input("Usuário", value=st.session_state.usuario, key="usuario_input", disabled=True)
     st.sidebar.caption(f"Tema: {st.session_state.tema.title()}")
     st.sidebar.button("🔄 Recarregar dados", key="btn_recarregar", use_container_width=True)
+    
+    st.sidebar.divider()
+    # Modo explicação simples
+    render_modo_simples_toggle()
+    
+    st.sidebar.divider()
+    # Glossário contextual
+    modulo_atual = st.session_state.get("modulo", MODULOS[0])
+    render_glossario_contexto(modulo_atual.split(" ", 1)[1].lower() if " " in modulo_atual else "executivo")
 
 
 def sidebar_filtros(dados):
@@ -408,6 +431,13 @@ def modulo_executivo(dados, filtros):
     m = metricas_pedidos(df_cruzado) if df_cruzado is not None else {}
     ml = metricas_logistica(df_cruzado) if df_cruzado is not None else {}
 
+    # Métricas combinadas para o priorizador
+    metricas_combinadas = {**metricas_cardapio, **m, **ml}
+
+    # 🎯 Ação da Semana - Card prioritário no topo
+    render_acao_da_semana(dados, metricas_combinadas)
+    render_seletor_acao_manual(dados)
+
     secao("📌 Indicadores principais", "💼")
     c1, c2, c3, c4, c5 = st.columns(5, gap="small")
     with c1:
@@ -477,11 +507,19 @@ def modulo_executivo(dados, filtros):
         st.info("Dados de produtos indisponíveis (importe o Relatório de Cardápio).")
 
     st.divider()
+    
+    # 📋 Meu Plano de Crescimento (Growth Playbook)
+    secao("📋 Meu Plano de Crescimento Semanal", "📋")
+    playbook = obter_playbook_ativo(dados, metricas_combinadas)
+    render_playbook_card(playbook)
+    render_seletor_playbook(dados, metricas_combinadas)
+    
+    st.divider()
     secao("🚨 Alertas importantes", "⚠️")
     alertas = gerar_alertas(dados) if dados else []
     if alertas:
         for a in alertas[:6]:
-            alert_card(a["titulo"], a["mensagem"], a["acao"], a["nivel"], "⚠️")
+            render_alerta_enriquecido(a)
     else:
         st.success("Nenhum alerta ativo. Os indicadores estão dentro dos limites esperados.", icon="✅")
 
@@ -587,53 +625,60 @@ def modulo_cardapio(dados, filtros):
     blocos_f = filtrar_blocos(blocos, filtros["lojas"], filtros["estado"], filtros["cidade"], filtros["periodo"])
     df_itens = blocos_f.get("itens")
 
-    secao("⚙️ Custos de ingredientes (opcional)", "🧾")
-    st.caption("Informe o custo de ingrediente por produto para calcular margem real. Sem isso, a classificação usa apenas popularidade.")
-    custo_input = st.text_area(
-        "Custos (formato: Produto = valor, um por linha)",
-        placeholder="Mini Franguinho = 8.50\nBife Acebolado = 12.00",
-        height=100,
-        label_visibility="collapsed",
-    )
-    custos = {}
-    if custo_input.strip():
-        for linha in custo_input.splitlines():
-            if "=" in linha:
-                nome, val = linha.split("=", 1)
-                try:
-                    custos[nome.strip()] = float(val.strip().replace("R$", "").replace(",", "."))
-                except ValueError:
-                    st.warning(f"Custo inválido para '{nome.strip()}'.", icon="⚠️")
+    # Tabs: Engenharia Clássica | Menu Doctor
+    tab1, tab2 = st.tabs(["🗺️ Engenharia de Cardápio", "🩺 Menu Doctor"])
 
-    df_class = classificar_cardapio(df_itens, custos if custos else None) if df_itens is not None and not df_itens.empty else pd.DataFrame()
+    with tab1:
+        secao("⚙️ Custos de ingredientes (opcional)", "🧾")
+        st.caption("Informe o custo de ingrediente por produto para calcular margem real. Sem isso, a classificação usa apenas popularidade.")
+        custo_input = st.text_area(
+            "Custos (formato: Produto = valor, um por linha)",
+            placeholder="Mini Franguinho = 8.50\nBife Acebolado = 12.00",
+            height=100,
+            label_visibility="collapsed",
+        )
+        custos = {}
+        if custo_input.strip():
+            for linha in custo_input.splitlines():
+                if "=" in linha:
+                    nome, val = linha.split("=", 1)
+                    try:
+                        custos[nome.strip()] = float(val.strip().replace("R$", "").replace(",", "."))
+                    except ValueError:
+                        st.warning(f"Custo inválido para '{nome.strip()}'.", icon="⚠️")
 
-    st.divider()
-    secao("🗺️ Mapa: Popularidade vs. Margem", "🗺️")
-    card(criar_grafico_menu_engineering(df_class), "Insira o Relatório de Cardápio para ver o mapa.")
+        df_class = classificar_cardapio(df_itens, custos if custos else None) if df_itens is not None and not df_itens.empty else pd.DataFrame()
 
-    st.divider()
-    secao("📋 Classificação dos produtos", "📋")
-    if not df_class.empty:
-        for _, r in df_class.iterrows():
-            badge_map = {"Estrela": "badge-estrela", "Cavalo de batalha": "badge-cavalo", "Quebra-cabeça": "badge-quebra", "Abacaxi": "badge-abacaxi"}
-            cls = r["classificacao"]
-            margem_txt = fmt_moeda(r["margem_unitario"]) + f" ({r['margem_percentual']:.1f}%)" if r["margem_disponivel"] else "Não informada"
-            emoji_map = {"Estrela": "⭐", "Cavalo de batalha": "🐎", "Quebra-cabeça": "🧩", "Abacaxi": "🍍"}
-            insight_card(
-                f"{emoji_map.get(cls,'📦')} {r['produto']} — {cls}",
-                f"{fmt_numero(r['quantidade'])} unidades · {fmt_moeda(r['faturamento'])} · {r['participacao']:.1f}% do faturamento · Preço médio {fmt_moeda(r['preco_medio'])} · Margem {margem_txt}",
-                recomendacao_produto(r),
-                emoji_map.get(cls, "📦"),
-                cls.lower().replace(" ", "_"),
-            )
-    else:
-        st.info("Nenhum produto disponível. Importe o Relatório de Cardápio.", icon="ℹ️")
+        st.divider()
+        secao("🗺️ Mapa: Popularidade vs. Margem", "🗺️")
+        card(criar_grafico_menu_engineering(df_class), "Insira o Relatório de Cardápio para ver o mapa.")
 
-    st.divider()
-    secao("🚀 Oportunidades de cardápio", "🚀")
-    ops = oportunidades_cardapio(df_class) if not df_class.empty else []
-    for op in ops:
-        insight_card(op["titulo"], op["evidencia"], op["acao"], "🟢", "cross_sell")
+        st.divider()
+        secao("📋 Classificação dos produtos", "📋")
+        if not df_class.empty:
+            for _, r in df_class.iterrows():
+                badge_map = {"Estrela": "badge-estrela", "Cavalo de batalha": "badge-cavalo", "Quebra-cabeça": "badge-quebra", "Abacaxi": "badge-abacaxi"}
+                cls = r["classificacao"]
+                margem_txt = fmt_moeda(r["margem_unitario"]) + f" ({r['margem_percentual']:.1f}%)" if r["margem_disponivel"] else "Não informada"
+                emoji_map = {"Estrela": "⭐", "Cavalo de batalha": "🐎", "Quebra-cabeça": "🧩", "Abacaxi": "🍍"}
+                insight_card(
+                    f"{emoji_map.get(cls,'📦')} {r['produto']} — {cls}",
+                    f"{fmt_numero(r['quantidade'])} unidades · {fmt_moeda(r['faturamento'])} · {r['participacao']:.1f}% do faturamento · Preço médio {fmt_moeda(r['preco_medio'])} · Margem {margem_txt}",
+                    recomendacao_produto(r),
+                    emoji_map.get(cls, "📦"),
+                    cls.lower().replace(" ", "_"),
+                )
+        else:
+            st.info("Nenhum produto disponível. Importe o Relatório de Cardápio.", icon="ℹ️")
+
+        st.divider()
+        secao("🚀 Oportunidades de cardápio", "🚀")
+        ops = oportunidades_cardapio(df_class) if not df_class.empty else []
+        for op in ops:
+            insight_card(op["titulo"], op["evidencia"], op["acao"], "🟢", "cross_sell")
+
+    with tab2:
+        render_menu_doctor(dados)
 
     rodape()
 
@@ -807,7 +852,7 @@ def modulo_inteligencia(dados, filtros):
 
     if alertas:
         for a in alertas:
-            alert_card(a["titulo"], a["mensagem"], a["acao"], a["nivel"], "⚠️")
+            render_alerta_enriquecido(a)
     else:
         st.success("Nenhum alerta ativo.", icon="✅")
 
@@ -855,6 +900,9 @@ def modulo_consultor(dados, filtros):
     recs_input["comparacao"] = comparacao
     recs = gerar_recomendacoes(recs_input)
 
+    # Modo explicação simples
+    modo_simples = modo_explicacao_simples()
+
     secao("🏆 As 3 ações mais importantes agora", "🏆")
     top3 = top_3_acoes(recs)
     if top3:
@@ -864,6 +912,9 @@ def modulo_consultor(dados, filtros):
             with cols[i]:
                 cls = prioridade_cor.get(r["prioridade"], "alerta-card baixa")
                 cor = CORES_PRIORIDADE.get(r["prioridade"], "#94a3b8")
+                diagnostico = reescrever_em_simples(r["diagnostico"]) if modo_simples else r["diagnostico"]
+                evidencia = reescrever_em_simples(r["evidencia"]) if modo_simples else r["evidencia"]
+                acao = reescrever_em_simples(r["acao"]) if modo_simples else r["acao"]
                 st.markdown(
                     f"""
                     <div class="{cls}" style="border-left-color:{cor}">
@@ -872,9 +923,9 @@ def modulo_consultor(dados, filtros):
                             <span class="badge-prioridade {r['prioridade'].lower()}">{r["prioridade"]}</span>
                         </div>
                         <div class="insight-premium-titulo" style="font-size:0.95rem">{r["titulo"]}</div>
-                        <div style="font-size:0.8rem;color:var(--texto-suave);margin:0.3rem 0"><b>Diagnóstico:</b> {r["diagnostico"]}</div>
-                        <div style="font-size:0.8rem;color:var(--texto-suave);margin:0.3rem 0"><b>Evidência:</b> {r["evidencia"]}</div>
-                        <div class="insight-premium-acao" style="margin-top:0.5rem">▶ {r["acao"]}</div>
+                        <div style="font-size:0.8rem;color:var(--texto-suave);margin:0.3rem 0"><b>Diagnóstico:</b> {diagnostico}</div>
+                        <div style="font-size:0.8rem;color:var(--texto-suave);margin:0.3rem 0"><b>Evidência:</b> {evidencia}</div>
+                        <div class="insight-premium-acao" style="margin-top:0.5rem">▶ {acao}</div>
                         <div style="font-size:0.75rem;color:var(--texto-suave);margin-top:0.4rem"><b>Medição:</b> {r["medicao"]}</div>
                         <div style="font-size:0.75rem;color:var(--texto-suave)"><b>Impacto:</b> {r["impacto"]}</div>
                         <div style="font-size:0.7rem;color:var(--texto-suave);font-style:italic;margin-top:0.3rem">Premissa: {r["premissa"]}</div>
@@ -893,6 +944,9 @@ def modulo_consultor(dados, filtros):
             emoji = tipo_emoji.get(r["tipo"], "📄")
             classe = f"insight-card {r['prioridade'].lower()}"
             cor = CORES_PRIORIDADE.get(r["prioridade"], "#94a3b8")
+            diagnostico = reescrever_em_simples(r["diagnostico"]) if modo_simples else r["diagnostico"]
+            evidencia = reescrever_em_simples(r["evidencia"]) if modo_simples else r["evidencia"]
+            acao = reescrever_em_simples(r["acao"]) if modo_simples else r["acao"]
             st.markdown(
                 f"""
                 <div class="{classe}" style="border-left-color:{cor}">
@@ -902,10 +956,10 @@ def modulo_consultor(dados, filtros):
                         <span style="font-size:0.65rem;color:var(--texto-suave);background:var(--fundo-secundario);padding:0.1rem 0.4rem;border-radius:4px">{r.get('categoria','')}</span>
                     </div>
                     <div class="insight-premium-titulo" style="font-size:0.95rem">{r["titulo"]}</div>
-                    <div style="font-size:0.8rem;color:var(--texto-suave);margin:0.2rem 0"><b>Diagnóstico:</b> {r["diagnostico"]}</div>
-                    <div style="font-size:0.8rem;color:var(--texto-suave);margin:0.2rem 0"><b>Evidência:</b> {r["evidencia"]}</div>
+                    <div style="font-size:0.8rem;color:var(--texto-suave);margin:0.2rem 0"><b>Diagnóstico:</b> {diagnostico}</div>
+                    <div style="font-size:0.8rem;color:var(--texto-suave);margin:0.2rem 0"><b>Evidência:</b> {evidencia}</div>
                     <div style="font-size:0.8rem;color:var(--texto-suave);margin:0.2rem 0"><b>Indicador:</b> {r["indicador"]} · <b>Oportunidade:</b> {r["oportunidade"]}</div>
-                    <div class="insight-premium-acao" style="margin-top:0.4rem">▶ {r["acao"]}</div>
+                    <div class="insight-premium-acao" style="margin-top:0.4rem">▶ {acao}</div>
                     <div style="font-size:0.75rem;color:var(--texto-suave);margin-top:0.3rem"><b>Medição:</b> {r["medicao"]} · <b>Impacto:</b> {r["impacto"]}</div>
                     <div style="font-size:0.7rem;color:var(--texto-suave);font-style:italic">Premissa: {r["premissa"]}</div>
                 </div>
@@ -1048,6 +1102,14 @@ def main():
         st.divider()
         sidebar_navegacao()
         st.divider()
+        # Botão de exportar resumo executivo
+        if dados:
+            from recommendations import gerar_recomendacoes
+            from alerts import gerar_alertas
+            recomendacoes = gerar_recomendacoes(dados) if dados else []
+            alertas = gerar_alertas(dados) if dados else []
+            render_botao_exportar(dados, None, recomendacoes, alertas)
+        st.divider()
         st.markdown(
             f'<div style="font-size:0.75rem;color:var(--texto-suave);border-top:1px solid var(--borda);padding-top:0.5rem">'
             f"Usuário: {st.session_state.usuario}<br>Tema: {st.session_state.tema.title()}"
@@ -1057,6 +1119,10 @@ def main():
 
     if not dados:
         pagina_inicial()
+        return
+
+    # Onboarding guiado (primeira importação)
+    if render_onboarding(dados):
         return
 
     # Roteamento por módulo.
