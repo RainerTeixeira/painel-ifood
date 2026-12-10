@@ -290,6 +290,56 @@ COR_ALERTA = CORES_CLARO["cor_alerta"]
 COR_PERIGO = CORES_CLARO["cor_perigo"]
 
 
+# ========================== UI / ICONES / TEMA PLOTLY ==========================
+ICONES_MODULOS = {
+    "🏠 Dashboard executivo": "📊",
+    "📈 Inteligência de vendas": "💰",
+    "🍽️ Engenharia de cardápio": "🍽️",
+    "📦 Produtos e categorias": "📦",
+    "🛒 Pedidos e clientes": "🛒",
+    "🚚 Logística e operação": "🚚",
+    "🧠 Inteligência comercial": "🧠",
+    "🤖 Consultor IA": "🤖",
+    "📊 Qualidade e atualização dos dados": "📋",
+}
+
+CORES_PRIORIDADE = {
+    "Crítica": "#dc2626",
+    "Alta": "#ea580c",
+    "Média": "#f59e0b",
+    "Baixa": "#16a34a",
+}
+
+
+def tema_plotly(tema: str = "claro") -> dict:
+    """Retorna dicionário de layout do Plotly adaptado ao tema do app."""
+    c = CORES_ESCURO if tema == "escuro" else CORES_CLARO
+    return {
+        "paper_bgcolor": c["card"],
+        "plot_bgcolor": c["card"],
+        "font": {"color": c["texto"], "family": "Inter, system-ui, sans-serif"},
+        "title": {"font": {"color": c["texto"], "size": 16}},
+        "xaxis": {
+            "gridcolor": c["borda"],
+            "linecolor": c["borda"],
+            "tickcolor": c["texto_suave"],
+            "title": {"font": {"color": c["texto_suave"], "size": 12}},
+        },
+        "yaxis": {
+            "gridcolor": c["borda"],
+            "linecolor": c["borda"],
+            "tickcolor": c["texto_suave"],
+            "title": {"font": {"color": c["texto_suave"], "size": 12}},
+        },
+        "legend": {
+            "bgcolor": c["card"],
+            "bordercolor": c["borda"],
+            "font": {"color": c["texto"]},
+        },
+        "margin": {"t": 60, "b": 40, "l": 60, "r": 20},
+    }
+
+
 def gerar_css(tema: str = "claro") -> str:
     """Retorna o CSS completo para o tema solicitado ('claro' ou 'escuro').
 
@@ -687,6 +737,239 @@ def gerar_css(tema: str = "claro") -> str:
         color: #ffffff !important;
         border: none !important;
         border-radius: 8px !important;
+    }}
+
+    /* ========== TOP HEADER (premium) ========== */
+    .top-header {{
+        background: var(--card) !important;
+        border-bottom: 1px solid var(--borda) !important;
+        padding: 1rem 1.5rem !important;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: var(--sombra);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        margin-bottom: 1.5rem;
+    }}
+    .top-header-left {{
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }}
+    .top-header-logo {{
+        width: 36px;
+        height: 36px;
+        background: var(--cor-primaria);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 1.25rem;
+    }}
+    .top-header-title {{
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--texto) !important;
+        letter-spacing: -0.02em;
+    }}
+    .top-header-subtitle {{
+        font-size: 0.8rem;
+        color: var(--texto-suave) !important;
+    }}
+    .top-header-right {{
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }}
+
+    /* ========== KPI PREMIUM ========== */
+    .kpi-premium {{
+        background: var(--card) !important;
+        border-radius: 16px;
+        padding: 1.25rem 1.25rem;
+        border: 1px solid var(--borda);
+        box-shadow: var(--sombra);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }}
+    .kpi-premium:hover {{
+        transform: translateY(-4px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }}
+    .kpi-premium-header {{
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 0.75rem;
+    }}
+    .kpi-premium-icon {{
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+    }}
+    .kpi-premium-icon.faturamento {{ background: #dbeafe; color: #1d4ed8; }}
+    .kpi-premium-icon.pedidos {{ background: #dcfce7; color: #166534; }}
+    .kpi-premium-icon.ticket {{ background: #fef3c7; color: #92400e; }}
+    .kpi-premium-icon.cancelamento {{ background: #fee2e2; color: #991b1b; }}
+    .kpi-premium-icon.operacao {{ background: #e0e7ff; color: #3730a3; }}
+    .kpi-premium-label {{
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--texto-suave) !important;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 0.5rem;
+    }}
+    .kpi-premium-valor {{
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: var(--texto) !important;
+        line-height: 1.2;
+    }}
+    .kpi-premium-trend {{
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }}
+    .kpi-premium-trend.pos {{ color: #166534 !important; }}
+    .kpi-premium-trend.neg {{ color: #991b1b !important; }}
+    .kpi-premium-trend.neu {{ color: var(--texto-suave) !important; }}
+
+    /* ========== CARD GRID ========== */
+    .card-grid {{
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }}
+
+    /* ========== INSIGHT PREMIUM ========== */
+    .insight-premium {{
+        background: var(--card) !important;
+        border-radius: 12px;
+        padding: 1rem 1.25rem;
+        margin-bottom: 0.75rem;
+        box-shadow: var(--sombra);
+        border: 1px solid var(--borda);
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+    }}
+    .insight-premium-emoji {{
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }}
+    .insight-premium-body {{
+        flex: 1;
+    }}
+    .insight-premium-titulo {{
+        font-weight: 700;
+        color: var(--texto) !important;
+        margin: 0 0 0.3rem 0;
+        font-size: 0.95rem;
+    }}
+    .insight-premium-texto {{
+        font-size: 0.85rem;
+        color: var(--texto-suave) !important;
+        margin: 0 0 0.5rem 0;
+        line-height: 1.5;
+    }}
+    .insight-premium-acao {{
+        font-size: 0.8rem;
+        color: var(--cor-primaria) !important;
+        font-weight: 600;
+        font-style: normal;
+        margin: 0;
+    }}
+
+    /* ========== BADGE PRIORIDADE ========== */
+    .badge-prioridade {{
+        display: inline-flex;
+        align-items: center;
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #ffffff !important;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }}
+    .badge-prioridade.critica {{ background: #dc2626; }}
+    .badge-prioridade.alta {{ background: #ea580c; }}
+    .badge-prioridade.media {{ background: #f59e0b; }}
+    .badge-prioridade.baixa {{ background: #16a34a; }}
+
+    /* ========== EMPTY STATE ========== */
+    .empty-state {{
+        text-align: center;
+        padding: 4rem 2rem;
+        background: var(--card) !important;
+        border-radius: 20px;
+        border: 1px solid var(--borda);
+        box-shadow: var(--sombra);
+        max-width: 700px;
+        margin: 2rem auto;
+    }}
+    .empty-state-icon {{
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        display: block;
+    }}
+    .empty-state-titulo {{
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--texto) !important;
+        margin: 0 0 0.5rem 0;
+    }}
+    .empty-state-texto {{
+        font-size: 1rem;
+        color: var(--texto-suave) !important;
+        margin: 0 0 1.5rem 0;
+        line-height: 1.6;
+    }}
+
+    /* ========== SECTION ========== */
+    .section-premium {{
+        margin-bottom: 2rem;
+    }}
+    .section-premium-header {{
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--borda);
+    }}
+    .section-premium-icon {{
+        font-size: 1.25rem;
+    }}
+    .section-premium-titulo {{
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--texto) !important;
+        margin: 0;
+    }}
+
+    /* ========== FOOTER ========== */
+    .rodape {{
+        margin-top: 3rem;
+        padding: 1.5rem 0;
+        border-top: 1px solid var(--borda);
+        color: var(--texto-suave);
+        font-size: 0.78rem;
+        text-align: center;
     }}
 </style>
 """
