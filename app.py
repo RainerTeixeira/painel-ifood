@@ -109,12 +109,6 @@ def _inicializar_estado():
     if "usuario" not in st.session_state:
         st.session_state.usuario = "Gestor da Loja"
 
-_inicializar_estado()
-
-
-def alternar_tema():
-    st.session_state.tema = "escuro" if st.session_state.tema == "claro" else "claro"
-
 
 # ---------------------------------------------------------------------------
 # Componentes visuais
@@ -136,9 +130,7 @@ def top_header():
                 </div>
             </div>
             <div class="top-header-right">
-                <button class="btn-tema" onclick="window.parent.postMessage({{'type':'streamlit:setComponentValue','value':'toggle_tema'}}, '*')">
-                    {icone_tema} {label_tema}
-                </button>
+                <span class="btn-tema-placeholder">{icone_tema} {label_tema}</span>
             </div>
         </div>
         """,
@@ -147,8 +139,8 @@ def top_header():
     # Botão real de tema (funcional) posicionado à direita via colunas
     c1, c2 = st.columns([10, 1])
     with c2:
-        if st.button(f"{icone_tema} {label_tema}", key="btn_tema_top", use_container_width=True):
-            alternar_tema()
+        if st.button(f"{icone_tema} {label_tema}", key="btn_tema_top", use_container_width=True, help="Alternar tema claro/escuro"):
+            st.session_state.tema = "escuro" if st.session_state.tema == "claro" else "claro"
             st.rerun()
 
 
@@ -297,6 +289,15 @@ def sidebar_navegacao():
     st.sidebar.divider()
     st.sidebar.markdown("### ⚙️ Conta")
     st.sidebar.text_input("Usuário", value=st.session_state.usuario, key="usuario_input", disabled=True)
+    
+    # Toggle de tema no sidebar
+    tema_atual = st.session_state.tema
+    icone_tema = "🌙" if tema_atual == "claro" else "☀️"
+    label_tema = "Modo escuro" if tema_atual == "claro" else "Modo claro"
+    if st.sidebar.button(f"{icone_tema} {label_tema}", key="btn_tema_sidebar", use_container_width=True, help="Alternar tema claro/escuro"):
+        st.session_state.tema = "escuro" if st.session_state.tema == "claro" else "claro"
+        st.rerun()
+    
     st.sidebar.caption(f"Tema: {st.session_state.tema.title()}")
     st.sidebar.button("🔄 Recarregar dados", key="btn_recarregar", use_container_width=True)
     
@@ -1066,6 +1067,7 @@ def modulo_qualidade(dados):
 # NAVEGAÇÃO PRINCIPAL
 # ===========================================================================
 def main():
+    _inicializar_estado()
     st.markdown(gerar_css(st.session_state.tema), unsafe_allow_html=True)
 
     # Fix viewport for accessibility - remove user-scalable=no to allow zoom
